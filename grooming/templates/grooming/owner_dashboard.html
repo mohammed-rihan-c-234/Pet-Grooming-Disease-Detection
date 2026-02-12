@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Owner Dashboard | {{ shop.name }}{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>Shop Dashboard</h3>
+                    <p style="color:#fff; margin:0;">{{ shop.name }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-padding">
+    <div class="container">
+        <div class="row" style="margin-bottom: 20px;">
+            <div class="col-lg-4">
+                <div style="background:#fff; border-radius: 12px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                    <h4 style="margin:0;">Appointments</h4>
+                    <p style="margin: 6px 0 0 0; color:#7a7a7a;">Total: {{ appointments.count }}</p>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div style="background:#fff; border-radius: 12px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                    <h4 style="margin:0;">Actions</h4>
+                    <p style="margin: 6px 0 0 0; color:#7a7a7a;">Confirm, decline, or complete bookings below.</p>
+                </div>
+            </div>
+        </div>
+
+        {% if appointments %}
+            <div class="row">
+                {% for apt in appointments %}
+                    <div class="col-lg-6" style="margin-bottom: 20px;">
+                        <div style="background:#fff; border-radius: 12px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.06); height:100%;">
+                            <div style="display:flex; justify-content:space-between; gap: 12px; align-items:flex-start;">
+                                <div>
+                                    <h4 style="margin:0 0 6px 0;">{{ apt.pet_name }}</h4>
+                                    <p style="margin:0; color:#7a7a7a;">Owner: {{ apt.owner_name }}</p>
+                                    {% if apt.breed %}<p style="margin:0; color:#7a7a7a;">Breed: {{ apt.breed.name }}</p>{% endif %}
+                                </div>
+                                <div style="text-align:right;">
+                                    <span class="badge badge-pill
+                                        {% if apt.status == 'Confirmed' %}badge-success
+                                        {% elif apt.status == 'Declined' %}badge-danger
+                                        {% elif apt.status == 'Completed' %}badge-info
+                                        {% else %}badge-warning{% endif %}
+                                    " style="padding: 10px 12px;">
+                                        {{ apt.status }}
+                                    </span>
+                                    <div style="margin-top: 10px; color:#7a7a7a;">
+                                        <i class="fa fa-calendar"></i> {{ apt.date }}<br>
+                                        <i class="fa fa-clock-o"></i> {{ apt.time }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if apt.services.all %}
+                                <div style="margin-top: 14px; border-top:1px solid #eee; padding-top: 14px;">
+                                    <strong>Services:</strong>
+                                    <div style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:8px;">
+                                        {% for service in apt.services.all %}
+                                            <span style="display:inline-block; padding: 6px 10px; background:#f7f7f7; border-radius: 999px; font-size: 13px;">
+                                                {{ service.name }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                            <div style="margin-top: 16px; border-top:1px solid #eee; padding-top: 16px;">
+                                <form method="post" style="display:flex; gap: 10px; flex-wrap:wrap;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="appointment_id" value="{{ apt.id }}">
+                                    {% if apt.status == 'Pending' %}
+                                        <button type="submit" name="action" value="confirm" class="boxed-btn3" style="border:0;">Confirm</button>
+                                        <button type="submit" name="action" value="decline" class="boxed-btn3" style="border:0; background:#f3f3f3; color:#000;">Decline</button>
+                                    {% elif apt.status == 'Confirmed' %}
+                                        <button type="submit" name="action" value="complete" class="boxed-btn3" style="border:0;">Mark Complete</button>
+                                    {% else %}
+                                        <span style="color:#7a7a7a;">No actions available.</span>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="alert alert-info text-center">
+                        No appointments yet.
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

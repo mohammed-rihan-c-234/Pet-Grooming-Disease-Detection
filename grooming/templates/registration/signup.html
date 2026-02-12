@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up | PawSprout{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>Create Account</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div style="background:#fff; border-radius: 12px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-group">
+                            <label for="{{ form.first_name.id_for_label }}">First Name</label>
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.first_name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.last_name.id_for_label }}">Last Name</label>
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.last_name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.username.id_for_label }}">Username</label>
+                            {{ form.username }}
+                            <small style="display:block; color:#7a7a7a; margin-top:6px;">Letters and digits only.</small>
+                            {% if form.username.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.username.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.email.id_for_label }}">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.role.id_for_label }}">Role</label>
+                            {{ form.role }}
+                            {% if form.role.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.role.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="form-group" id="shopNameWrap" style="display:none;">
+                            <label for="{{ form.shop_name.id_for_label }}">Shop Name</label>
+                            {{ form.shop_name }}
+                            <small style="display:block; color:#7a7a7a; margin-top:6px;">Required if registering as a Shop Owner.</small>
+                            {% if form.shop_name.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.shop_name.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.password.id_for_label }}">Password</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.password.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <button type="submit" class="boxed-btn3" style="border:0; width:100%;">Create Account</button>
+                    </form>
+
+                    <div style="margin-top: 18px; text-align:center;">
+                        <p style="margin:0;">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        const roleField = document.getElementById('{{ form.role.id_for_label }}');
+        const shopWrap = document.getElementById('shopNameWrap');
+        const shopInput = document.getElementById('{{ form.shop_name.id_for_label }}');
+
+        function sync() {
+            if (!roleField || !shopWrap || !shopInput) return;
+            const isOwner = roleField.value === 'owner';
+            shopWrap.style.display = isOwner ? 'block' : 'none';
+            shopInput.required = isOwner;
+            if (!isOwner) shopInput.value = '';
+        }
+
+        if (roleField) {
+            roleField.addEventListener('change', sync);
+            sync();
+        }
+    })();
+</script>
+{% endblock %}

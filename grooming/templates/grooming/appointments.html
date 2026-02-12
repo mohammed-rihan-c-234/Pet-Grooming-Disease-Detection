@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}My Bookings | PawSprout{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>My Bookings</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-padding">
+    <div class="container">
+        {% if has_more and not showing_all %}
+            <div class="row" style="margin-bottom: 18px;">
+                <div class="col-12" style="display:flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <p style="margin:0; color:#7a7a7a;">Showing latest 5 bookings.</p>
+                    <a href="{% url 'my_appointments' %}?all=1" class="boxed-btn3" style="border:0;">View all ({{ total_appointments }})</a>
+                </div>
+            </div>
+        {% elif showing_all and total_appointments > 5 %}
+            <div class="row" style="margin-bottom: 18px;">
+                <div class="col-12" style="display:flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <p style="margin:0; color:#7a7a7a;">Showing all bookings ({{ total_appointments }}).</p>
+                    <a href="{% url 'my_appointments' %}" class="boxed-btn3" style="border:0; background:#f3f3f3; color:#000;">Show latest 5</a>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if appointments or vet_appointments %}
+            <div class="row">
+                <!-- Grooming Appointments -->
+                {% for apt in appointments %}
+                    <div class="col-lg-6" style="margin-bottom: 20px;">
+                        <div style="background:#fff; border-radius: 12px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.06); height:100%;">
+                            <div style="display:flex; justify-content:space-between; gap: 12px; align-items:flex-start;">
+                                <div>
+                                    <span style="display: inline-block; padding: 4px 8px; background: #e3f2fd; color: #1976d2; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 8px;">GROOMING</span>
+                                    <h4 style="margin:0 0 6px 0;">{{ apt.shop.name }}</h4>
+                                    <p style="margin:0; color:#7a7a7a;">Pet: {{ apt.pet_name }}{% if apt.breed %} ({{ apt.breed.name }}){% endif %}</p>
+                                </div>
+                                <div>
+                                    <span class="badge badge-pill
+                                        {% if apt.status == 'Confirmed' %}badge-success
+                                        {% elif apt.status == 'Declined' %}badge-danger
+                                        {% elif apt.status == 'Completed' %}badge-info
+                                        {% else %}badge-warning{% endif %}
+                                    " style="padding: 10px 12px;">
+                                        {{ apt.status }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 14px; border-top:1px solid #eee; padding-top: 14px;">
+                                <p style="margin:0 0 8px 0;"><i class="fa fa-calendar"></i> {{ apt.date }} &nbsp; <i class="fa fa-clock-o"></i> {{ apt.time }}</p>
+                                {% if apt.services.all %}
+                                    <div style="margin-top: 10px;">
+                                        <strong>Services:</strong>
+                                        <div style="margin-top: 8px; display:flex; flex-wrap:wrap; gap:8px;">
+                                            {% for service in apt.services.all %}
+                                                <span style="display:inline-block; padding: 6px 10px; background:#f7f7f7; border-radius: 999px; font-size: 13px;">{{ service.name }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                                <p style="margin: 12px 0 0 0; color:#7a7a7a; font-size: 13px;">
+                                    Booked on {{ apt.created_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Vet Appointments -->
+                {% for apt in vet_appointments %}
+                    <div class="col-lg-6" style="margin-bottom: 20px;">
+                        <div style="background:#fff; border-radius: 12px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.06); height:100%;">
+                            <div style="display:flex; justify-content:space-between; gap: 12px; align-items:flex-start;">
+                                <div>
+                                    <span style="display: inline-block; padding: 4px 8px; background: #f3e5f5; color: #7b1fa2; border-radius: 4px; font-size: 11px; font-weight: bold; margin-bottom: 8px;">VET APPOINTMENT</span>
+                                    <h4 style="margin:0 0 6px 0;">Dr. {{ apt.vet.name }}</h4>
+                                    <p style="margin:0; color:#7a7a7a;">Pet: {{ apt.pet_name }}{% if apt.breed %} ({{ apt.breed.name }}){% endif %}</p>
+                                </div>
+                                <div>
+                                    <span class="badge badge-pill badge-info" style="padding: 10px 12px;">
+                                        Booked
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 14px; border-top:1px solid #eee; padding-top: 14px;">
+                                <p style="margin:0 0 8px 0;"><i class="fa fa-calendar"></i> {{ apt.date }} &nbsp; <i class="fa fa-clock-o"></i> {{ apt.time }}</p>
+                                {% if apt.vet.specialization %}
+                                    <p style="margin:8px 0; color:#7a7a7a;"><strong>Specialization:</strong> {{ apt.vet.specialization }}</p>
+                                {% endif %}
+                                {% if apt.disease %}
+                                    <p style="margin:8px 0; color:#7a7a7a;"><strong>Concern:</strong> {{ apt.disease }}</p>
+                                {% endif %}
+                                <p style="margin: 12px 0 0 0; color:#7a7a7a; font-size: 13px;">
+                                    Booked on {{ apt.created_at|date:"M d, Y" }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="alert alert-info text-center">
+                        You don’t have any bookings yet. Visit the home page to book a grooming appointment.
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}Health Check | PawSprout{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>Health Check</h3>
+                    <p style="color:#fff; margin:0;">Upload a photo for a quick (mock) prediction.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div style="background:#fff; border-radius: 12px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="{{ form.animal_type.id_for_label }}">Animal Type</label>
+                            {{ form.animal_type }}
+                            {% if form.animal_type.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.animal_type.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ form.image.id_for_label }}">Photo</label>
+                            {{ form.image }}
+                            {% if form.image.errors %}<div class="text-danger" style="margin-top:6px;">{{ form.image.errors.0 }}</div>{% endif %}
+                        </div>
+                        <button type="submit" class="boxed-btn3" style="border:0; width:100%;">Run Check</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if latest %}
+            <div class="row" style="margin-top: 30px;">
+                <div class="col-12">
+                    <h3 style="margin-bottom: 15px;">Latest Result</h3>
+                </div>
+                <div class="col-12">
+                    <div style="background:#fff; border-radius: 12px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                        <div class="row align-items-center">
+                            <div class="col-lg-5" style="margin-bottom: 15px;">
+                                <a href="{{ latest.image.url }}" target="_blank" rel="noopener">
+                                    <img src="{{ latest.image.url }}" alt="Uploaded image" class="img-fluid" style="border-radius: 12px; width: 100%; object-fit: cover;">
+                                </a>
+                            </div>
+                            <div class="col-lg-7">
+                                <h4 style="margin-bottom: 10px;">Prediction</h4>
+                                <p style="margin: 0 0 10px 0; color:#7a7a7a;">
+                                    Animal: <strong style="color:#000;">{{ latest.animal_type }}</strong>
+                                </p>
+                                <div style="padding: 14px 16px; border: 1px solid #eee; border-radius: 12px;">
+                                    <p style="margin:0;">
+                                        <strong style="font-size: 18px;">
+                                            {% if latest.prediction %}{{ latest.prediction }}{% else %}—{% endif %}
+                                        </strong>
+                                    </p>
+                                    <p style="margin:6px 0 0 0; color:#7a7a7a;">
+                                        Confidence:
+                                        {% if latest.confidence %}{{ latest.confidence }}%{% else %}—{% endif %}
+                                    </p>
+                                    <p style="margin:10px 0 0 0; color:#7a7a7a; font-size: 13px;">
+                                        Checked on {{ latest.created_at|date:"M d, Y H:i" }}
+                                    </p>
+                                    
+                                    {% if latest.prediction %}
+                                    <div style="margin-top: 15px;">
+                                        <a href="{% url 'book_vet' %}?disease={{ latest.prediction|urlencode }}&pet={{ latest.animal_type|urlencode }}" 
+                                           class="boxed-btn4" style="padding: 10px 20px; font-size: 14px;">
+                                           Book Vet Now
+                                        </a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row" style="margin-top: 30px;">
+            <div class="col-12">
+                <h3 style="margin-bottom: 15px;">History</h3>
+            </div>
+
+            {% if history %}
+                {% for item in history %}
+                    <div class="col-lg-4 col-md-6" style="margin-bottom: 20px;">
+                        <div style="background:#fff; border-radius: 12px; overflow:hidden; box-shadow: 0 10px 30px rgba(0,0,0,.06); height:100%;">
+                            <a href="{{ item.image.url }}" target="_blank" rel="noopener">
+                                <img src="{{ item.image.url }}" alt="Health check image" class="img-fluid" style="width:100%; height: 220px; object-fit: cover;">
+                            </a>
+                            <div style="padding: 16px;">
+                                <p style="margin:0 0 6px 0; color:#7a7a7a; font-size: 13px;">
+                                    {{ item.created_at|date:"M d, Y H:i" }} • {{ item.animal_type }}
+                                </p>
+                                <h4 style="margin:0 0 6px 0; font-size: 18px;">
+                                    {% if item.prediction %}{{ item.prediction }}{% else %}—{% endif %}
+                                </h4>
+                                <p style="margin:0; color:#7a7a7a;">
+                                    Confidence: {% if item.confidence %}{{ item.confidence }}%{% else %}—{% endif %}
+                                </p>
+                                
+                                {% if item.prediction %}
+                                <div style="margin-top: 10px; border-top: 1px solid #eee; padding-top: 10px;">
+                                    <a href="{% url 'book_vet' %}?disease={{ item.prediction|urlencode }}&pet={{ item.animal_type|urlencode }}" 
+                                       style="color: #ff3500; font-weight: 600; font-size: 13px; text-transform: uppercase;">
+                                       Book Vet &raquo;
+                                    </a>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        No checks yet. Upload your first photo above.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

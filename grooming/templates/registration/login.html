@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | PawSprout{% endblock %}
+
+{% block extra_css %}
+<style>
+    .password-field {
+        position: relative;
+    }
+    .password-field .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: #6c757d;
+        cursor: pointer;
+        line-height: 1;
+    }
+    .password-field .password-toggle:focus {
+        outline: 2px solid #ff3500;
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+    .password-field .form-control {
+        padding-right: 44px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>Login</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <div style="background:#fff; border-radius: 12px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            Invalid username or password. Please try again.
+                        </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" required class="form-control" placeholder="Enter your username">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="password-field">
+                                <input type="password" id="password" name="password" required class="form-control" placeholder="Enter your password" autocomplete="current-password">
+                                <button type="button" class="password-toggle" id="toggle-password" aria-label="Show password" aria-pressed="false">
+                                    <i class="fa fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="boxed-btn3" style="border:0; width:100%;">Sign In</button>
+                    </form>
+
+                    <div style="margin-top: 18px; text-align:center;">
+                        <p style="margin:0;">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    (function () {
+        var passwordInput = document.getElementById('password');
+        var toggleButton = document.getElementById('toggle-password');
+        if (!passwordInput || !toggleButton) return;
+
+        toggleButton.addEventListener('click', function () {
+            var isHidden = passwordInput.getAttribute('type') === 'password';
+            passwordInput.setAttribute('type', isHidden ? 'text' : 'password');
+            toggleButton.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+            toggleButton.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            var icon = toggleButton.querySelector('i');
+            if (icon) {
+                icon.className = isHidden ? 'fa fa-eye-slash' : 'fa fa-eye';
+            }
+        });
+    })();
+</script>
+{% endblock %}

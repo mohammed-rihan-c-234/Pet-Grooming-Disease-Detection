@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | PawSprout{% endblock %}
+
+{% block content %}
+<div class="slider_area">
+    <div class="single_slider slider_bg_1 d-flex align-items-center">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-8">
+                    <div class="slider_text">
+                        <h3>We Care <br> <span>Your Pets</span></h3>
+                        <p>Book grooming appointments with trusted local studios, and keep track of your visits in one place.</p>
+                        <a href="#shops" class="boxed-btn4">Browse Groomers</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="dog_thumb d-none d-lg-block">
+            <img src="{% static 'img/banner/dog.png' %}" alt="">
+        </div>
+    </div>
+</div>
+
+<div class="service_area">
+    <div class="container">
+        <div class="row justify-content-center ">
+            <div class="col-lg-7 col-md-10">
+                <div class="section_title text-center mb-95">
+                    <h3>Everything you need</h3>
+                    <p>Grooming bookings, appointment tracking, and a simple health check dashboard — all in one place.</p>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-4 col-md-6">
+                <div class="single_service">
+                    <div class="service_thumb service_icon_bg_1 d-flex align-items-center justify-content-center">
+                        <div class="service_icon">
+                            <img src="{% static 'img/service/service_icon_3.png' %}" alt="">
+                        </div>
+                    </div>
+                    <div class="service_content text-center">
+                        <h3>Book Grooming</h3>
+                        <p>Choose a studio, select services, and reserve a time that works for you.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="single_service active">
+                    <div class="service_thumb service_icon_bg_1 d-flex align-items-center justify-content-center">
+                        <div class="service_icon">
+                            <img src="{% static 'img/service/service_icon_1.png' %}" alt="">
+                        </div>
+                    </div>
+                    <div class="service_content text-center">
+                        <h3>Manage Appointments</h3>
+                        <p>View your upcoming and past bookings, including status updates from the shop.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="single_service">
+                    <div class="service_thumb service_icon_bg_1 d-flex align-items-center justify-content-center">
+                        <div class="service_icon">
+                            <img src="{% static 'img/service/service_icon_2.png' %}" alt="">
+                        </div>
+                    </div>
+                    <div class="service_content text-center">
+                        <h3>Health Check</h3>
+                        <p>Upload a photo and get a quick, mock prediction with confidence and history.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="team_area" id="shops">
+    <div class="container">
+        <div class="row justify-content-center ">
+            <div class="col-lg-7 col-md-10">
+                <div class="section_title text-center mb-95">
+                    <h3>Nearby Grooming Studios</h3>
+                    <p>Pick a studio below to start a booking.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            {% if shops %}
+                {% for shop in shops %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="single_team">
+                            <div class="thumb">
+                                {% if shop.image_url %}
+                                    <img src="{{ shop.image_url }}" alt="{{ shop.name }}">
+                                {% else %}
+                                    {% if forloop.counter|divisibleby:3 %}
+                                        <img src="{% static 'img/shops/rabbit.svg' %}" alt="Rabbit">
+                                    {% elif forloop.counter|divisibleby:2 %}
+                                        <img src="{% static 'img/shops/cat.svg' %}" alt="Cat">
+                                    {% else %}
+                                        <img src="{% static 'img/shops/dog.svg' %}" alt="Dog">
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                            <div class="member_name text-center">
+                                <div class="mamber_inner">
+                                    <h4>{{ shop.name }}</h4>
+                                    <p>{{ shop.distance }}</p>
+                                    {% if shop.description %}<p>{{ shop.description|truncatewords:14 }}</p>{% endif %}
+                                    <a href="{% url 'book_appointment' shop.id %}" class="boxed-btn3">Book Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-lg-8">
+                    <div class="alert alert-info text-center">
+                        No shops available right now. Please check back soon.
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="contact_anipat anipat_bg_1">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="contact_text text-center">
+                    <div class="section_title text-center">
+                        <h3>Ready to get started?</h3>
+                        <p>Browse a studio and book your appointment in minutes.</p>
+                    </div>
+                    <div class="contact_btn d-flex align-items-center justify-content-center">
+                        <a href="#shops" class="boxed-btn4">Browse Groomers</a>
+                        <p>Or <a href="#"> +1-555-123-4567</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

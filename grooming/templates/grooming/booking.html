@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book Appointment | {{ shop.name }}{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>Book Appointment</h3>
+                    <p style="color: #fff; margin: 0;">{{ shop.name }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="section-padding">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="contact-form-wrapper" style="background:#fff; border-radius: 12px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,.06);">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="ownerName" value="{{ user.username }}">
+
+                        <div class="row">
+                            <div class="col-12">
+                                <h4 style="margin-bottom: 20px;">Pet Information</h4>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="petName">Pet Name</label>
+                                    <input type="text" id="petName" name="petName" required class="form-control" placeholder="e.g., Max">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="petTypeSelect">Pet Type</label>
+                                    <select id="petTypeSelect" name="pet_type" required class="form-control">
+                                        <option value="">Select a Pet Type</option>
+                                        {% for t in pet_types %}
+                                            <option value="{{ t.id }}">{{ t.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group">
+                                    <label for="breedSelect">Breed</label>
+                                    <select id="breedSelect" name="breed" class="form-control" disabled>
+                                        <option value="">Select Pet Type First</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" style="margin-top: 10px;">
+                            <div class="col-12">
+                                <h4 style="margin-bottom: 20px;">Select Services</h4>
+                                <div id="servicesContainer" class="row">
+                                    <div class="col-12">
+                                        <p style="margin: 0; color: #7a7a7a;">Please select a pet type to see available services.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" style="margin-top: 10px;">
+                            <div class="col-12">
+                                <h4 style="margin-bottom: 20px;">Date &amp; Time</h4>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="appointmentDate">Date</label>
+                                    <input type="date" id="appointmentDate" name="date" required class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="appointmentTime">Time</label>
+                                    <input type="time" id="appointmentTime" name="time" required class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row" style="margin-top: 15px;">
+                            <div class="col-md-6">
+                                <button type="submit" class="boxed-btn3" style="width: 100%; border:0;">Confirm Booking</button>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="{% url 'index' %}" class="boxed-btn3" style="width: 100%; text-align:center; background:#f3f3f3; color:#000;">Cancel</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const petTypeSelect = document.getElementById('petTypeSelect');
+    const breedSelect = document.getElementById('breedSelect');
+    const servicesContainer = document.getElementById('servicesContainer');
+
+    const servicesByType = {};
+    {% for s in services %}
+        if (!servicesByType["{{ s.pet_type.id }}"]) {
+            servicesByType["{{ s.pet_type.id }}"] = [];
+        }
+        servicesByType["{{ s.pet_type.id }}"].push({
+            id: "{{ s.id }}",
+            name: "{{ s.name|escapejs }}",
+            price: "{{ s.price }}"
+        });
+    {% endfor %}
+
+    const breedsByType = {};
+    {% for b in breeds %}
+        if (!breedsByType["{{ b.pet_type.id }}"]) {
+            breedsByType["{{ b.pet_type.id }}"] = [];
+        }
+        breedsByType["{{ b.pet_type.id }}"].push({
+            id: "{{ b.id }}",
+            name: "{{ b.name|escapejs }}"
+        });
+    {% endfor %}
+
+    petTypeSelect.addEventListener('change', function() {
+        const selectedType = this.value;
+
+        if (selectedType && breedsByType[selectedType] && breedsByType[selectedType].length > 0) {
+            breedSelect.disabled = false;
+            breedSelect.innerHTML = '<option value=\"\">Select a Breed</option>';
+            breedsByType[selectedType].forEach(breed => {
+                const option = document.createElement('option');
+                option.value = breed.id;
+                option.textContent = breed.name;
+                breedSelect.appendChild(option);
+            });
+        } else {
+            breedSelect.disabled = true;
+            breedSelect.innerHTML = '<option value=\"\">Select Pet Type First</option>';
+        }
+
+        if (selectedType && servicesByType[selectedType] && servicesByType[selectedType].length > 0) {
+            let html = '';
+            servicesByType[selectedType].forEach(service => {
+                html += `
+                    <div class=\"col-md-6\" style=\"margin-bottom: 12px;\">
+                        <label style=\"display:flex; align-items:center; gap:10px; padding: 12px 14px; border: 1px solid #e8e8e8; border-radius: 10px; cursor:pointer; width:100%;\">
+                            <input type=\"checkbox\" name=\"services\" value=\"${service.id}\" style=\"transform: scale(1.2);\" />
+                            <span style=\"flex:1;\">
+                                <strong>${service.name}</strong><br>
+                                <small style=\"color:#7a7a7a;\">₹${service.price}</small>
+                            </span>
+                        </label>
+                    </div>
+                `;
+            });
+            servicesContainer.innerHTML = html;
+        } else {
+            servicesContainer.innerHTML = '<div class=\"col-12\"><p style=\"margin:0; color:#7a7a7a;\">No services available for this pet type.</p></div>';
+        }
+    });
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointmentDate').setAttribute('min', today);
+</script>
+{% endblock %}

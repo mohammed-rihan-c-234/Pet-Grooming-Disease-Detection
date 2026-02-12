@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Book a Vet - PawSprout{% endblock %}
+
+{% block content %}
+<div class="bradcam_area breadcam_bg_2">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="bradcam_text text-center">
+                    <h3>Vet Appointment</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="pet_care_area">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="section_title text-center mb-50">
+                    <h3>Schedule Your Visit</h3>
+                    <p>Select a doctor and link your pet's recent health diagnosis.</p>
+                </div>
+                <div class="contact_form">
+                    <form action="{% url 'book_vet' %}" method="post">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Your Name</label>
+                                    <input class="form-control" name="user_name" type="text" value="{{ user.get_full_name }}" required>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Pet's Name</label>
+                                    <input class="form-control" name="pet_name" type="text" value="{{ initial_pet }}" placeholder="Enter Pet Name" required>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Pet Type</label>
+                                    <select name="pet_type" id="petTypeSelect" class="form-control" style="height: 50px;" required>
+                                        <option value="" disabled selected>Choose a Pet Type</option>
+                                        {% for pet_type in pet_types %}
+                                            <option value="{{ pet_type.id }}">{{ pet_type.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Breed</label>
+                                    <select name="breed" id="breedSelect" class="form-control" style="height: 50px;" disabled>
+                                        <option value="">Select Pet Type First</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label>Select Doctor</label>
+                                    <select name="vet" class="form-control" style="height: 50px;" required>
+                                        <option value="" disabled selected>Choose a Vet</option>
+                                        {% for vet in vets %}
+                                            <option value="{{ vet.id }}">Dr. {{ vet.name }} ({{ vet.specialization }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label>Disease (From History)</label>
+                                    <select name="disease" class="form-control" style="height: 50px;" required>
+                                        {% if initial_disease %}
+                                            <option value="{{ initial_disease }}" selected>{{ initial_disease }} (Predicted)</option>
+                                        {% endif %}
+                                        <option value="General Checkup">General Checkup</option>
+                                        {% for entry in history %}
+                                            <option value="{{ entry.disease_name }}">{{ entry.disease_name }} ({{ entry.pet_name }} - {{ entry.predicted_at|date:"M d" }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Date</label>
+                                    <input class="form-control" name="date" type="date" required>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Time</label>
+                                    <input class="form-control" name="time" type="time" required>
+                                </div>
+                            </div>
+                            <div class="col-12 text-center mt-30">
+                                <button type="submit" class="boxed-btn3">Confirm Booking</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="application/json" id="breedsJson">
+    {
+        "breeds": [
+            {% for b in breeds %}
+            {
+                "petTypeId": "{{ b.pet_type.id }}",
+                "id": "{{ b.id }}",
+                "name": "{{ b.name|escapejs }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }
+</script>
+<script>
+    const petTypeSelect = document.getElementById('petTypeSelect');
+    const breedSelect = document.getElementById('breedSelect');
+
+    const breedsJson = JSON.parse(document.getElementById('breedsJson').textContent);
+    const breedsData = breedsJson.breeds;
+
+    const breedsByType = {};
+    breedsData.forEach(breed => {
+        if (!breedsByType[breed.petTypeId]) {
+            breedsByType[breed.petTypeId] = [];
+        }
+        breedsByType[breed.petTypeId].push({
+            id: breed.id,
+            name: breed.name
+        });
+    });
+
+    petTypeSelect.addEventListener('change', function() {
+        const selectedType = this.value;
+
+        if (selectedType && breedsByType[selectedType] && breedsByType[selectedType].length > 0) {
+            breedSelect.disabled = false;
+            breedSelect.innerHTML = '<option value="">Select a Breed</option>';
+            breedsByType[selectedType].forEach(breed => {
+                const option = document.createElement('option');
+                option.value = breed.id;
+                option.textContent = breed.name;
+                breedSelect.appendChild(option);
+            });
+        } else {
+            breedSelect.disabled = true;
+            breedSelect.innerHTML = '<option value="">Select Pet Type First</option>';
+        }
+    });
+
+    const today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[name="date"]').setAttribute('min', today);
+</script>
+{% endblock %}
